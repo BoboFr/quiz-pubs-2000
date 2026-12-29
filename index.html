@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quizz Pubs Françaises des Années 2000 — 30 Spots Cultes (INA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f6f7fb;
+      --card: #ffffff;
+      --border: #e2e6ef;
+      --foreground: #141824;
+      --muted-foreground: #5c6578;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #15803d;
+      --error: #dc2626;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f1219;
+        --card: #171c26;
+        --border: #2a3140;
+        --foreground: #eef1f7;
+        --muted-foreground: #9aa4b8;
+        --primary: #60a5fa;
+        --primary-foreground: #0b1220;
+        --success: #4ade80;
+        --error: #f87171;
+      }
+    }
+    body {
+      min-height: 100vh;
+    }
+
+    /* Transitions fluides respectant prefers-reduced-motion */
+    .reveal-panel {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal-enter {
+        animation: panelIn 220ms ease-out both;
+      }
+      @keyframes panelIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .btn-press {
+        transition: box-shadow 150ms ease-out, scale 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+      }
+      .btn-press:active {
+        scale: 0.97;
+      }
+    }
+    :where(a, button, select, [tabindex]):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    /* Barre de catégories scrollable proprement */
+    .chip-strip {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      padding-bottom: 0.25rem;
+    }
+    .chip-strip > * {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-5 min-w-0">
+
+    <!-- En-tête -->
+    <header class="space-y-2 border-b border-[var(--border)] pb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+            <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]" aria-hidden="true"></span>
+            Archives INA · 2000–2009
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+            Quizz des pubs françaises des années 2000
+          </h1>
+        </div>
+
+        <!-- Score -->
+        <div class="flex items-center gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2 shrink-0">
+          <div class="text-right">
+            <div class="text-xs text-[var(--muted-foreground)] leading-none">Score</div>
+            <div id="scoreReadout" class="text-lg font-bold tabular-nums leading-tight">0 pt</div>
+          </div>
+          <div class="w-px h-7 bg-[var(--border)]" aria-hidden="true"></div>
+          <div class="text-right">
+            <div class="text-xs text-[var(--muted-foreground)] leading-none">Trouvées</div>
+            <div id="foundReadout" class="text-lg font-bold tabular-nums leading-tight">0/30</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)]">
+        30 spots cultes à deviner. Débloque jusqu'à <strong>3 indices</strong>, révèle la réponse puis regarde la vidéo d'époque sur <strong>ina.fr</strong>.
+      </p>
+    </header>
+
+    <!-- Barre de contrôle : filtres + actions -->
+    <section aria-label="Filtres et contrôles" class="space-y-3">
+      <div id="categoryStrip" class="chip-strip" role="tablist" aria-label="Filtrer par catégorie"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="shuffleBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
+            <span aria-hidden="true">⇄</span> Mélanger
+          </button>
+          <button id="resetBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
+            <span aria-hidden="true">↺</span> Recommencer
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="recapBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
+            Liste complète (<span id="recapCount">30</span>)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barre de progression -->
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+        <span id="progressLabel" class="font-medium text-[var(--foreground)]">Question 1 sur 30</span>
+        <span id="pointsPotentialLabel">Enjeu actuel : <strong class="text-[var(--primary)]">+3 pts</strong></span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden" role="progressbar" id="progressBarWrap" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-label="Progression du quizz">
+        <div id="progressBar" class="h-full bg-[var(--primary)] rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Zone principale de question -->
+    <main id="quizView" class="space-y-4">
+      <article id="questionCard" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+        <!-- Meta de la question -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="qNumberBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">
+              #1
+            </span>
+            <span id="qCategoryBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              Catégorie
+            </span>
+            <span id="qYearBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums hidden">
+              2000
+            </span>
+          </div>
+          <span id="qStatusBadge" class="text-xs font-semibold"></span>
+        </div>
+
+        <!-- Intitulé -->
+        <div class="space-y-3">
+          <h2 class="text-lg sm:text-xl font-bold leading-snug">
+            Quelle est cette publicité française des années 2000 ?
+          </h2>
+          <blockquote id="qTeaser" class="bg-[var(--background)] border-l-4 border-[var(--primary)] rounded-r-xl px-4 py-3 text-sm sm:text-base font-medium leading-relaxed text-[var(--foreground)]">
+          </blockquote>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Réfléchis un instant… puis révèle jusqu'à 3 indices si tu as besoin d'aide.
+          </p>
+        </div>
+
+        <!-- Les 3 Indices -->
+        <div class="space-y-2.5" id="cluesContainer" aria-live="polite"></div>
+
+        <!-- Bouton Révéler la réponse -->
+        <div class="pt-1 flex flex-wrap items-center gap-3">
+          <button id="revealBtn" type="button" class="btn-press flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm cursor-pointer hover:opacity-95">
+            <span>Révéler la réponse</span>
+          </button>
+          <button id="nextHintBtn" type="button" class="btn-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-sm font-medium cursor-pointer">
+            Indice suivant
+          </button>
+        </div>
+
+        <!-- Panneau Réponse + Lien INA -->
+        <div id="answerPanel" class="hidden pt-4 border-t border-[var(--border)] space-y-4" aria-live="polite">
+          <div class="space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+              Réponse
+            </div>
+            <div id="answerTitle" class="text-xl sm:text-2xl font-bold leading-tight"></div>
+            <div id="answerSlogan" class="hidden text-sm italic text-[var(--muted-foreground)]"></div>
+            <p id="answerFunFact" class="text-sm text-[var(--foreground)] leading-relaxed pt-1"></p>
+          </div>
+
+          <!-- Lien vers la vidéo INA -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a id="inaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--background)] border-2 border-[var(--primary)] text-[var(--primary)] font-semibold text-sm hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)]">
+              <span>▶ Voir la vidéo sur INA.fr</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <span id="inaTitleMeta" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+
+          <!-- Auto-évaluation -->
+          <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Tu avais trouvé ?</span>
+            <div class="flex items-center gap-2">
+              <button id="markCorrectBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--success)] text-[var(--success)] bg-[var(--background)] hover:bg-[var(--success)] hover:text-white cursor-pointer">
+                ✓ Oui, trouvé !
+              </button>
+              <button id="markWrongBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--error)] text-[var(--error)] bg-[var(--background)] hover:bg-[var(--error)] hover:text-white cursor-pointer">
+                ✕ Pas trouvé
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Navigation Précédent / Suivant -->
+      <nav class="flex items-center justify-between gap-3" aria-label="Navigation entre les questions">
+        <button id="prevBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+          ← Précédente
+        </button>
+        <div class="hidden sm:flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">1</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">2</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">3</kbd> indices</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Espace</kbd> réponse</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">→</kbd> nav</span>
+        </div>
+        <button id="nextBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+          Suivante →
+        </button>
+      </nav>
+
+      <!-- Grille de navigation rapide -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5" aria-label="Accès rapide aux questions">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="font-medium text-[var(--foreground)]">Accès rapide</span>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[var(--success)]"></span> Trouvé</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[var(--error)]"></span> Raté</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full border border-[var(--border)] bg-[var(--background)]"></span> À jouer</span>
+          </div>
+        </div>
+        <div id="questionGrid" class="grid grid-cols-6 sm:grid-cols-10 gap-1.5"></div>
+      </section>
+    </main>
+
+    <!-- Vue Récapitulatif / Liste complète -->
+    <section id="recapView" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+        <div>
+          <h2 class="text-base font-bold">Récapitulatif des publicités</h2>
+          <p id="recapSummary" class="text-xs text-[var(--muted-foreground)]">Score actuel : 0 pt</p>
+        </div>
+        <button id="backToQuizBtn" type="button" class="btn-press px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+          Retour au quizz
+        </button>
+      </div>
+      <div id="recapList" class="space-y-2"></div>
+    </section>
+
+    <!-- Bannière de fin de partie -->
+    <section id="finishBanner" class="hidden bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-5 text-center space-y-3">
+      <div class="text-2xl font-bold" id="finishTitle">Bravo ! Quizz terminé</div>
+      <p class="text-sm text-[var(--muted-foreground)]" id="finishSubtitle"></p>
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <button id="finishRecapBtn" type="button" class="btn-press px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold cursor-pointer">
+          Voir tous les liens INA
+        </button>
+        <button id="finishReplayBtn" type="button" class="btn-press px-4 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-semibold cursor-pointer">
+          Rejouer en aléatoire
+        </button>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pt-2 pb-4">
+      30 archives vidéo vérifiées sur <strong>ina.fr</strong> · Barème : 3 pts (0–1 indice), 2 pts (2 indices), 1 pt (3 indices).
+    </footer>
+  </div>
+
+  <script>
+    const QUIZZ_DATA = [
+      // === ALIMENTATION & BOISSONS (6) ===
+      {
+        id: 1,
+        brand: "Orangina Rouge",
+        title: "Zombies",
+        year: 2001,
+        category: "Alimentation & Boissons",
+        slogan: "Mais pourquoi est-il aussi méchant ? Parce que !",
+        teaser: "Et si un soda tout mignon cachait un double franchement inquiétant…",
+        clues: [
+          "Une ambiance de film d'horreur parodique au tout début des années 2000, avec une touche « naturellement méchante ».",
+          "Des morts-vivants poursuivent un petit personnage hystérique à la voix criarde, dans une mise en scène plus sanglante que la pub télé classique.",
+          "Déclinaison sanguine d'un célèbre soda secoué, restée culte pour son échange : « Mais pourquoi est-il aussi méchant ? — ___ ! »"
+        ],
+        answer: "Orangina Rouge — Zombies",
+        funFact: "Le spot a été réalisé par les frères Poiraud avec des effets visuels signés BUF, et son personnage culte est incarné par l'acteur Maurice Lamy.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2327412072/orangina-rouge-zombies",
+        inaTitle: "Orangina rouge : Zombies"
+      },
+      {
+        id: 2,
+        brand: "Ricola",
+        title: "Sauna",
+        year: 2001,
+        category: "Alimentation & Boissons",
+        slogan: "Qui l'a inventé ?",
+        teaser: "Quand la montagne suisse vient vous poser une question existentielle dans un endroit très chaud…",
+        clues: [
+          "Un décor tout en bois et en vapeur au début des années 2000, pour une confiserie suisse aux herbes des montagnes.",
+          "Un homme vêtu d'un simple linge est interpellé par une voix rauque qui lui pose une question devenue rituelle dans toute une saga.",
+          "Après l'échange sur l'origine de ce bonbon aux plantes, la réponse fuse : « ___ ! » suivi du célèbre cor des Alpes."
+        ],
+        answer: "Ricola — Sauna",
+        funFact: "Le slogan culte « Qui l'a inventé ? » a traversé les générations et est encore remis au goût du jour par la marque suisse dans ses campagnes récentes.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2346208052/ricola-sauna",
+        inaTitle: "Ricola sauna"
+      },
+      {
+        id: 3,
+        brand: "Kinder Bueno",
+        title: "Distributeur",
+        year: 2002,
+        category: "Alimentation & Boissons",
+        slogan: "Le plaisir qu'on s'offre pour les petites faims",
+        teaser: "Il suffit parfois d'une simple pause au bureau pour faire basculer une gourmandise d'enfance dans le monde des adultes…",
+        clues: [
+          "Une pause du matin dans les couloirs d'un bureau au début des années 2000, loin de l'univers purement enfantin habituel de la marque.",
+          "Des salariés hésitent devant une machine automatique à friandises avant qu'une collègue ne leur fasse découvrir sa barre chocolatée préférée.",
+          "Cette publicité culte pour une barre croustillante aux noisettes demande : « Vous ne connaissez pas ___ ? »"
+        ],
+        answer: "Kinder Bueno — Distributeur",
+        funFact: "Cette campagne de 2002 marquait un tournant stratégique pour le groupe italien Ferrero, qui s'adressait pour la première fois directement aux adultes.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2346320085/kinder-bueno-distributeur",
+        inaTitle: "Kinder bueno : Distributeur"
+      },
+      {
+        id: 4,
+        brand: "Herta",
+        title: "Knacki Ball — Boum",
+        year: 2003,
+        category: "Alimentation & Boissons",
+        slogan: "C'est bon d'avoir les boules",
+        teaser: "Un apéro d'ados, une forme ronde et un jeu de mots un peu osé qui a marqué les cours de récré…",
+        clues: [
+          "Une fête d'ados pleine de bonne humeur au début des années 2000, version apéritif.",
+          "De petites bouchées de charcuterie toutes rondes volent la vedette à la soirée et deviennent la star du buffet.",
+          "Le slogan provocateur et potache de la campagne joue sur les mots : « C'est bon d'avoir les ___ »."
+        ],
+        answer: "Herta — Knacki Ball (Boum)",
+        funFact: "Ce spot TV français de 21 secondes a été diffusé au début des années 2000 pour populariser ces saucisses miniatures en forme de billes.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2397979132/herta-knackis-ball-boum",
+        inaTitle: "Herta knackis ball : Boum"
+      },
+      {
+        id: 5,
+        brand: "William Saurin",
+        title: "Gamme Tradition",
+        year: 2004,
+        category: "Alimentation & Boissons",
+        slogan: "Ce soir, on dîne avec William",
+        teaser: "Quand un tube disco américain mondialement connu finit par réchauffer les dîners du soir…",
+        clues: [
+          "Un spot français très rythmé de 2004 vantant des plats cuisinés tout prêts à réchauffer.",
+          "On y retrouve un tube disco culte des Village People détourné avec des paroles en français.",
+          "Les téléspectateurs entonnent la mélodie de « Y.M.C.A. » associée aux plats du soir de ___."
+        ],
+        answer: "William Saurin — Gamme Tradition",
+        funFact: "La musique disco « Y.M.C.A. » des Village People a été réutilisée par la marque en 2004, donnant naissance à plusieurs déclinaisons et parodies restées célèbres en France.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2586498112/plats-cuisines-william-saurin-gamme-tradition",
+        inaTitle: "Plats cuisinés William Saurin : Gamme tradition"
+      },
+      {
+        id: 6,
+        brand: "Schweppes",
+        title: "Agrumes Light — Les chaises",
+        year: 2005,
+        category: "Alimentation & Boissons",
+        slogan: "",
+        teaser: "L'élégance pétillante, version légère, où tout se joue autour d'un drôle de mobilier…",
+        clues: [
+          "Un spot français de 2005 au ton décalé et estival pour un soda pétillant en version allégée.",
+          "La mise en scène s'articule autour d'un jeu de chaises, dans l'ambiance chic et légèrement absurde chère à la marque.",
+          "Cette boisson gazeuse culte y défend sa déclinaison sans sucres aux notes d'orange et de pamplemousse : « ___ »."
+        ],
+        answer: "Schweppes — Agrumes Light (Les chaises)",
+        funFact: "Diffusé en juin 2005, ce spot de 31 secondes accompagne l'essor des versions allégées de la célèbre boisson pétillante au milieu des années 2000.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2918920074/schweppes-agrumes-light-les-chaises",
+        inaTitle: "Schweppes agrumes light : Les chaises"
+      },
+
+      // === TÉLÉCOMS, INTERNET & MÉDIAS (6) ===
+      {
+        id: 7,
+        brand: "118 218",
+        title: "Fastoche",
+        year: 2005,
+        category: "Télécoms, Internet & Médias",
+        slogan: "Toutouyoutou !",
+        teaser: "Un bouleversement téléphonique en France a donné naissance au duo sportif le plus improbable de la décennie…",
+        clues: [
+          "Fin 2005, la libéralisation des renseignements téléphoniques lance une guerre publicitaire totalement délirante à la télé.",
+          "Deux hommes moustachus en justaucorps rouge et bleu, bandeaux de sport sur la tête, s'agitent façon aérobic des années 80.",
+          "Leur chanson entêtante sur l'air de « Toutouyoutou » martèle un numéro à six chiffres dont les trois derniers sont ___."
+        ],
+        answer: "118 218 — Fastoche",
+        funFact: "Lancée fin 2005 lors de la fin du monopole du 12, la saga des deux moustachus s'inspirait de « Gym Tonic » (Véronique et Davina) et est devenue un phénomène en France.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub3015651041/118-218-fastoche",
+        inaTitle: "118 218 : fastoche"
+      },
+      {
+        id: 8,
+        brand: "Free",
+        title: "Monoglotte",
+        year: 2006,
+        category: "Télécoms, Internet & Médias",
+        slogan: "Il a Free, il a tout compris",
+        teaser: "Qui aurait cru qu'un héros volontairement ringard deviendrait le visage culte du haut débit à la française ?",
+        clues: [
+          "En 2006, un fournisseur d'accès Internet français met en scène un personnage ringard devenu culte pour vanter ses offres.",
+          "Vêtu de lunettes épaisses et d'une chemise beige, ce célibataire un peu gauche explique fièrement pourquoi il maîtrise tout sans bouger de son salon.",
+          "Cette saga publicitaire mettait en scène le célèbre personnage de ___, qui avait « tout compris » avant tout le monde."
+        ],
+        answer: "Free — Monoglotte (Rodolphe)",
+        funFact: "Incarné par l'acteur Pascal Sellem, le personnage de Rodolphe est né en 2006 pour accompagner le succès de la box Internet et ses appels illimités vers des dizaines de destinations.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub3284306131/free-monoglotte",
+        inaTitle: "Free : Monoglotte"
+      },
+      {
+        id: 9,
+        brand: "Orange",
+        title: "Orange intense",
+        year: 2005,
+        category: "Télécoms, Internet & Médias",
+        slogan: "Le futur sera Orange",
+        teaser: "Une marque tout juste rebaptisée qui mise tout sur une couleur chaude pour envahir le quotidien…",
+        clues: [
+          "Un spot très stylisé de fin 2005 pour le premier opérateur de téléphonie mobile en France.",
+          "Toute l'esthétique repose sur une couleur chaude et lumineuse qui inonde des scènes de vie quotidienne et de connexion.",
+          "Anciennement connu sous le nom d'Itinéris jusqu'en 2001, cet opérateur porte tout simplement le nom d'un ___."
+        ],
+        answer: "Orange — Orange intense",
+        funFact: "Diffusé le 14 novembre 2005, ce spot de 41 secondes accompagne les offres mobiles « Intense » de la marque, issue du changement de nom d'Itinéris en juin 2001.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub3015653011/orange-intense",
+        inaTitle: "Orange intense"
+      },
+      {
+        id: 10,
+        brand: "Wanadoo",
+        title: "Holla",
+        year: 2004,
+        category: "Télécoms, Internet & Médias",
+        slogan: "Le bon côté du Net",
+        teaser: "Avant que tout ne change de nom en 2006, quel géant du Net résonnait encore dans nos modems ?",
+        clues: [
+          "Un spot d'avril 2004 pour le grand fournisseur d'accès Internet français de l'époque ADSL, avant son changement de nom.",
+          "Ambiance festive et internationale dans cette publicité rythmée de 41 secondes dédiée au haut débit.",
+          "Son nom très années 2000 sonnait comme un salut décontracté en anglais suivi de « a do » — la marque a disparu en 2006 au profit d'Orange."
+        ],
+        answer: "Wanadoo — Holla",
+        funFact: "Filiale Internet de France Télécom, ce FAI emblématique du bruit de modem 56k puis de la Livebox a changé de nom en juin 2006 pour devenir Orange.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2632198187/wanadoo-holla",
+        inaTitle: "Wanadoo : Holla"
+      },
+      {
+        id: 11,
+        brand: "Canal+",
+        title: "Multiprogramme Février",
+        year: 2006,
+        category: "Télécoms, Internet & Médias",
+        slogan: "La télé en grand",
+        teaser: "Bien plus qu'une seule chaîne cryptée : quand le petit écran se décline en soirées cinéma et sport…",
+        clues: [
+          "Un spot de février 2006 pour une célèbre chaîne de télévision payante française née dans les années 1980.",
+          "La campagne met en avant la richesse de sa grille de programmes cinéma, sport et séries dans son habillage culte noir et blanc.",
+          "Symbole du cinéma et des grands matchs le week-end, son logo s'achève par le signe mathématique ___."
+        ],
+        answer: "Canal+ — Multiprogramme (Février 2006)",
+        funFact: "Diffusé en février 2006, ce spot de 31 secondes illustre la montée en puissance du bouquet multi-chaînes et des soirées cinéma/sport au milieu des années 2000.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub3103736168/canal-plus-canal-multiprogramme-fevrier",
+        inaTitle: "Canal plus : Canal + multiprogramme Février"
+      },
+      {
+        id: 12,
+        brand: "9 Telecom (Neuf Telecom)",
+        title: "La fusée (20/19 euros)",
+        year: 2003,
+        category: "Télécoms, Internet & Médias",
+        slogan: "",
+        teaser: "À l'époque de la guerre des prix de l'ADSL, deux drôles de créatures visaient déjà la stratosphère…",
+        clues: [
+          "Un spot télévisé du début des années 2000 pour un fournisseur d'accès internet et opérateur alternatif français.",
+          "On y retrouve les deux mascottes poilues récurrentes de la marque, surnommées « Les Bestioles », lancées dans l'espace.",
+          "Le nom de l'opérateur est un chiffre compris entre 8 et 10, et il fusionnera plus tard avec Cegetel puis avec ___."
+        ],
+        answer: "9 Telecom (Neuf Telecom) — Fusée",
+        funFact: "Les deux mascottes animées surnommées « Les Bestioles » ont été lancées en avril 2003 par l'opérateur et ont même connu une carrière musicale sur Internet en 2006.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2585889061/9-telecom-fusee-20-19-euros",
+        inaTitle: "9 telecom : fusée 20/19 euros"
+      },
+
+      // === AUTOMOBILE & TRANSPORTS (6) ===
+      {
+        id: 13,
+        brand: "Peugeot 206",
+        title: "Le sculpteur",
+        year: 2002,
+        category: "Automobile & Transports",
+        slogan: "",
+        teaser: "À l'autre bout du monde, jusqu'où peut aller l'ingéniosité artisanale pour recréer la voiture de ses rêves ?",
+        clues: [
+          "L'action se déroule en Inde, dans les rues poussiéreuses de Jaipur et devant un palais.",
+          "Un jeune homme s'inspire d'une photo dans un magazine pour transformer sa vieille berline à coups de marteau et avec l'aide d'un éléphant, sur le titre électro-bhangra « Husan ».",
+          "Après une nuit de soudure, il ressort fier de sa copie cabossée de la célèbre citadine française au ___."
+        ],
+        answer: "Peugeot 206 — Le sculpteur",
+        funFact: "Tourné à Jaipur devant le palais du Maharaja, le spot a nécessité un casting d'environ 100 éléphants pour trouver celui qui accepterait de s'asseoir sur la voiture.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2346317004/peugeot-206-sculpteur",
+        inaTitle: "Peugeot 206 : Sculpteur"
+      },
+      {
+        id: 14,
+        brand: "Citroën C4",
+        title: "Le robot danseur",
+        year: 2005,
+        category: "Automobile & Transports",
+        slogan: "Alive with technology",
+        teaser: "Et si votre voiture garée la nuit sur un parking avait une vie secrète… avec le sens du rythme ?",
+        clues: [
+          "Une scène nocturne sur un parking désert qui semble tout droit sortie d'un film de science-fiction.",
+          "Une berline compacte se déplie brusquement en androïde géant et se lance dans une chorégraphie endiablée sur « Jacques Your Body » de Les Rythmes Digitales.",
+          "Inspiré de l'univers des robots transformables, le spot se conclut par le slogan en anglais « ___ with technology »."
+        ],
+        answer: "Citroën C4 — Le robot danseur",
+        funFact: "Réalisé par Neill Blomkamp (futur réalisateur de District 9), ce spot a été élu publicité préférée des Français au Palmarès Ipsos de la Pub 2006 et a remporté un Lion de bronze à Cannes.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub3015608084/citroen-c4-dancer-version-coupe",
+        inaTitle: "Citroën C4 : Dancer version coupé"
+      },
+      {
+        id: 15,
+        brand: "Peugeot 407",
+        title: "Les jouets (Toys)",
+        year: 2004,
+        category: "Automobile & Transports",
+        slogan: "Playtime is over",
+        teaser: "Et si, d'un coup, tout le trafic urbain donnait l'impression d'être retombé en enfance ?",
+        clues: [
+          "Une grande ville ensoleillée où la circulation semble bizarrement sortie d'une chambre d'enfant.",
+          "Sur le morceau rock « Can You Touch Me » de The Film, tous les autres véhicules dans la rue ressemblent à des maquettes en plastique grandeur nature.",
+          "Seule une berline au long capot paraît réelle au milieu de ces faux véhicules, avec le slogan « ___ is over »."
+        ],
+        answer: "Peugeot 407 — Les jouets (Toys)",
+        funFact: "Réalisé par Philippe André et récompensé d'un Lion d'or à Cannes en 2004, le spot a été tourné à Sydney avec une vingtaine de fausses voitures-jouets grandeur nature.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2786354013/peugeot-407-toys-sw",
+        inaTitle: "Peugeot 407 : Toys sw"
+      },
+      {
+        id: 16,
+        brand: "Peugeot 207",
+        title: "Les coccinelles",
+        year: 2006,
+        category: "Automobile & Transports",
+        slogan: "Et tout est plus intense",
+        teaser: "Pourquoi une voiture parfaitement garée se mettrait-elle soudain à rebondir en musique ?",
+        clues: [
+          "Une voiture garée en pleine rue attire l'attention des passants parce qu'elle se met mystérieusement à rebondir toute seule.",
+          "À l'intérieur, deux petits insectes rouges à pois noirs s'agitent tendrement sur les sièges au rythme de « Heartaches » des Marcels.",
+          "La caméra zoome sur le couple d'amoureux en train de faire bouger l'habitacle, accompagné du slogan « Et tout est plus ___ »."
+        ],
+        answer: "Peugeot 207 — Les coccinelles",
+        funFact: "Réalisé par Thierry Poiraud avec des effets spéciaux du studio français BUF, ce spot met en scène deux coccinelles amoureuses sur les sièges avant au rythme d'un tube doo-wop des années 1960.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub3175460158/peugeot-207-coccinelles",
+        inaTitle: "Peugeot 207 : Coccinelles"
+      },
+      {
+        id: 17,
+        brand: "Citroën Xsara Picasso",
+        title: "Le robot peintre",
+        year: 2000,
+        category: "Automobile & Transports",
+        slogan: "",
+        teaser: "Que se passe-t-il quand une machine d'usine décide soudainement de devenir artiste ?",
+        clues: [
+          "À l'intérieur d'une usine automobile moderne, une chaîne d'assemblage suit normalement sa cadence mécanique.",
+          "Soudain, un bras robotisé refuse de travailler de façon classique et se met à peindre librement la carrosserie sur l'air de « Sympathique » de Pink Martini.",
+          "L'automate artistique achève son œuvre en apposant une célèbre ___ de peintre cubiste sur le flanc du monospace."
+        ],
+        answer: "Citroën Xsara Picasso — Le robot peintre",
+        funFact: "Premier épisode de la lignée des spots à robots de la marque aux chevrons, cette publicité a largement contribué à faire connaître « Sympathique » de Pink Martini au grand public français.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub1587063039/citroen-xsara-picasso-robot",
+        inaTitle: "Citroën Xsara picasso : Robot"
+      },
+      {
+        id: 18,
+        brand: "Citroën C4",
+        title: "Le robot patineur (Ice Skater)",
+        year: 2006,
+        category: "Automobile & Transports",
+        slogan: "Alive with technology",
+        teaser: "Après la piste de danse, un colosse métallique s'attaque cette fois à la glace…",
+        clues: [
+          "Un paysage glacial et enneigé en Scandinavie, autour d'un lac gelé où patientent des ingénieurs.",
+          "Un véhicule se métamorphose une nouvelle fois en androïde géant pour exécuter un numéro impressionnant de patinage de vitesse.",
+          "Dans la suite du spot sur le parking, le colosse métallique freine brusquement et recouvre l'équipe de neige, illustrant encore le slogan « ___ with technology »."
+        ],
+        answer: "Citroën C4 — Le robot patineur",
+        funFact: "Pour animer le robot patineur de façon réaliste, les équipes ont capturé les mouvements (motion capture) de Nicky Gooch, entraîneur britannique de patinage de vitesse olympique.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub3231754143/citroen-c4-c4-ice-skater",
+        inaTitle: "Citroën C4 : C4 ice skater"
+      },
+
+      // === HYGIÈNE, BEAUTÉ & MODE (6) ===
+      {
+        id: 19,
+        brand: "Kenzo",
+        title: "Flower by Kenzo",
+        year: 2000,
+        category: "Hygiène, Beauté & Mode",
+        slogan: "Flower by Kenzo, le nouveau parfum de Kenzo",
+        teaser: "Une fleur rouge improbable pousse là où on l'attend le moins, comme un poème olfactif en plein béton…",
+        clues: [
+          "Un univers urbain et poétique sur les toits de Paris, où la nature vient adoucir la rigueur du béton et du ciel gris.",
+          "Une fleur rouge emblématique s'invite en plein cœur de la ville sur une musique instrumentale envoûtante, sans paroles jusqu'au final.",
+          "Son flacon élancé met à l'honneur un coquelicot, une fleur pourtant inodore, avec le slogan : « ___ by ___, le nouveau parfum de ___ »."
+        ],
+        answer: "Flower by Kenzo (Kenzo)",
+        funFact: "Lancé en 2000 et composé par Alberto Morillas, ce parfum imagine l'odeur du coquelicot, une fleur qui n'en a naturellement aucune.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub1586677051/flower-by-kenzo-version-20-secondes",
+        inaTitle: "Flower by Kenzo version 20 secondes"
+      },
+      {
+        id: 20,
+        brand: "Axe",
+        title: "Phoénix",
+        year: 2001,
+        category: "Hygiène, Beauté & Mode",
+        slogan: "L'effet Axe",
+        teaser: "Un simple geste matinal qui prétend transformer un homme ordinaire en aimant irrésistible…",
+        clues: [
+          "Une ambiance humoristique et résolument second degré, typique des spots de séduction masculine diffusés au début des années 2000.",
+          "Un homme ordinaire déclenche soudain un pouvoir d'attraction totalement irrésistible auprès de la gent féminine grâce à un simple geste dans la salle de bain.",
+          "Cette célèbre saga de sprays corporels pour homme du groupe Unilever a popularisé l'expression culte : « L'effet ___ »."
+        ],
+        answer: "Axe — Déodorant Phoénix",
+        funFact: "Commercialisée sous le nom Lynx dans les pays anglo-saxons, cette marque d'Unilever a bâti tout son succès des années 2000 sur l'humour décalé de son « Effet ».",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2327425049/axe-deodorant-phoenix",
+        inaTitle: "Axe déodorant : Phoénix"
+      },
+      {
+        id: 21,
+        brand: "Dove",
+        title: "Savon 2002",
+        year: 2002,
+        category: "Hygiène, Beauté & Mode",
+        slogan: "Ne dessèche pas la peau comme un savon ordinaire",
+        teaser: "Et si la douceur passait par l'idée de ne surtout pas ressembler aux classiques de la salle de bain ?",
+        clues: [
+          "Une atmosphère lumineuse, épurée et tout en douceur, entièrement pensée autour du soin quotidien et de l'hydratation de la peau.",
+          "Le spot met en avant le contraste entre un produit lavant classique jugé trop agressif et un pain blanc reconnaissable à son petit oiseau gravé.",
+          "Célèbre pour son quart de crème hydratante, cette marque d'Unilever affirme ne pas dessécher la peau « comme un ___ ordinaire »."
+        ],
+        answer: "Dove — Savon (2002)",
+        funFact: "Loin de la saponification classique, ce célèbre pain blanc utilise un tensioactif synthétique et un quart de crème hydratante pour éviter de dessécher la peau.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2346244012/dove-savon-2002",
+        inaTitle: "Dove : Savon 2002"
+      },
+      {
+        id: 22,
+        brand: "Nivea",
+        title: "Événement",
+        year: 2003,
+        category: "Hygiène, Beauté & Mode",
+        slogan: "",
+        teaser: "Un objet culte de nos armoires à pharmacie, reconnaissable entre mille avant même d'ouvrir la boîte…",
+        clues: [
+          "Un univers familial et chaleureux, aux couleurs bleu profond et blanc pur, évoquant la tendresse et les soins transmis de génération en génération.",
+          "À l'approche des fêtes de fin d'année 2003, ce spot célèbre un grand classique de la salle de bain présent dans les foyers depuis près d'un siècle.",
+          "Impossible de confondre son iconique boîte métallique ronde bleue à lettres blanches : « ___ », le soin hydratant culte."
+        ],
+        answer: "Nivea Crème — Événement",
+        funFact: "Emblématique depuis plus d'un siècle, la célèbre boîte ronde bleue est tellement ancrée dans la mémoire collective que la marque l'a choisie comme logo pour ses 100 ans.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2586090124/nivea-creme-evenement",
+        inaTitle: "Nivéa crème : Evenement"
+      },
+      {
+        id: 23,
+        brand: "Scorpio",
+        title: "Grotte",
+        year: 2004,
+        category: "Hygiène, Beauté & Mode",
+        slogan: "",
+        teaser: "Un parfum de grande surface qui n'a pas hésité à faire monter la température d'un cran dans un décor sauvage…",
+        clues: [
+          "Un décor minéral, sombre et mystérieux, baigné d'une atmosphère brûlante et magnétique qui mise sur une sensualité assumée.",
+          "Un couple s'enlace et s'embrasse avec passion dans cet abri rocheux isolé, rompant avec la pudeur suggérée des spots des décennies précédentes.",
+          "Ce célèbre parfum masculin vendu en grande surface porte le nom d'un signe astrologique associé à la séduction et au feu : ___."
+        ],
+        answer: "Scorpio — Grotte",
+        funFact: "Incontournable des rayons de grande surface en France, ce spot a été cité par l'INAthèque comme un marqueur de la sensualité plus assumée des publicités de parfum des années 2000.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2689013187/scorpio-grotte",
+        inaTitle: "Scorpio : Grotte"
+      },
+      {
+        id: 24,
+        brand: "Guerlain",
+        title: "Mahora",
+        year: 2000,
+        category: "Hygiène, Beauté & Mode",
+        slogan: "",
+        teaser: "Une grande maison française s'offre un mirage solaire et mystérieux pour ouvrir le millénaire…",
+        clues: [
+          "Un décor désertique baigné de soleil et une oasis lointaine qui invitent immédiatement à l'évasion, au voyage et à l'exotisme.",
+          "Des femmes évoluent seules au milieu des dunes sur une musique lancinante aux sonorités orientales très évocatrices.",
+          "Créé par une maison de parfumerie française historique, ce parfum floral oriental de l'an 2000 s'appelle ___."
+        ],
+        answer: "Guerlain — Mahora",
+        funFact: "Composé par Jean-Paul Guerlain et lancé en 2000 dans un flacon surnommé « Totem », ce parfum oriental floral est aujourd'hui devenu une pièce vintage recherchée.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub1586689070/mahora-version-30-secondes",
+        inaTitle: "Mahora version 30 secondes"
+      },
+
+      // === SERVICES, BANQUES & DISTRIBUTION (6) ===
+      {
+        id: 25,
+        brand: "MAAF",
+        title: "MAAF institutionnel (saga Palace)",
+        year: 2006,
+        category: "Services, Banques & Distribution",
+        slogan: "Je l'aurai un jour, je l'aurai !",
+        teaser: "Une scène d'hôtel déjà culte recyclée pour incarner la réclamation la plus tenace de la télé…",
+        clues: [
+          "Un grand hall d'hôtel luxueux sert de décor décalé à une saga d'assurance devenue culte.",
+          "Un client râleur interpellait inlassablement le directeur campé par Philippe Khorsand pour réclamer son dû.",
+          "Sa réplique culte s'achève par : « Je l'aurai un ___, je l'aurai ! »"
+        ],
+        answer: "MAAF — Saga Palace",
+        funFact: "Les comédiens Philippe Khorsand et Marcel Philippot reprenaient dans ces spots leurs personnages cultes issus de la série télévisée Palace (1988).",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub3175454051/maaf-assurances-maaf-institutionnel",
+        inaTitle: "Maaf assurances : Maaf institutionnel"
+      },
+      {
+        id: 26,
+        brand: "Groupama",
+        title: "Cerise",
+        year: 2003,
+        category: "Services, Banques & Distribution",
+        slogan: "Toujours là pour moi",
+        teaser: "Comment une conseillère virtuelle est-elle devenue l'un des visages les plus familiers de la pub française ?",
+        clues: [
+          "Une campagne d'assurance française des années 2000 incarnée par une conseillère aussi pétillante que mémorable.",
+          "Imaginé en 2003 par l'agence Young & Rubicam, ce personnage féminin accompagne les sociétaires face aux imprévus.",
+          "Son prénom évoque un petit fruit rouge d'été très gourmand : ___."
+        ],
+        answer: "Groupama — Cerise",
+        funFact: "Le personnage de Cerise a été créé en 2003 par Young & Rubicam avant de connaître un relooking en 2007 qui a même donné lieu à un litige judiciaire sur ses droits d'adaptation.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2452450099/groupama-cerise",
+        inaTitle: "Groupama : Cerise"
+      },
+      {
+        id: 27,
+        brand: "MMA",
+        title: "MMA institutionnel",
+        year: 2001,
+        category: "Services, Banques & Distribution",
+        slogan: "Zéro tracas, zéro blabla, MMA !",
+        teaser: "Peut-on résumer toute une promesse d'assurance en seulement quatre mots et un jingle imparable ?",
+        clues: [
+          "Un spot institutionnel d'une grande mutuelle d'assurance française dont le siège se trouve au Mans.",
+          "Cette campagne rythmée martèle la promesse d'une couverture simple, efficace et sans longs discours.",
+          "Son jingle publicitaire ultra-connu se résume à : « Zéro ___, zéro blabla, ___ ! »"
+        ],
+        answer: "MMA — Institutionnel",
+        funFact: "Lancé le 30 mai 1999, le slogan « Zéro tracas, zéro blabla, MMA ! » est resté gravé dans la mémoire collective pendant près de 25 ans.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2327423008/mma-institutionnel",
+        inaTitle: "MMA institutionnel"
+      },
+      {
+        id: 28,
+        brand: "Cetelem",
+        title: "Mariage",
+        year: 2003,
+        category: "Services, Banques & Distribution",
+        slogan: "Il ne suffit pas de ressembler à Cetelem pour faire du Cetelem",
+        teaser: "Un grand événement de la vie à financer… quelques mois avant l'arrivée d'une célèbre silhouette verte…",
+        clues: [
+          "Un spot de crédit à la consommation qui met en scène un heureux événement familial : un mariage.",
+          "Cet organisme financier français accompagne les ménages dans le financement de leurs grands projets.",
+          "La marque est aujourd'hui célèbre pour sa mascotte tout en rondeur : un bonhomme ___."
+        ],
+        answer: "Cetelem — Mariage",
+        funFact: "Ce spot de 2003 précède de quelques mois la toute première apparition télévisée du célèbre bonhomme vert de la marque, lancé en septembre 2004.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2585889189/cetelem-mariage",
+        inaTitle: "Cételem : Mariage"
+      },
+      {
+        id: 29,
+        brand: "Française des jeux",
+        title: "Pharaon",
+        year: 2003,
+        category: "Services, Banques & Distribution",
+        slogan: "",
+        teaser: "Un ticket à gratter qui échangeait les bureaux de tabac contre les mystères de l'Antiquité…",
+        clues: [
+          "Une publicité ludique pour un jeu de hasard et de grattage qui transporte les spectateurs dans l'Égypte antique.",
+          "Pyramides, hiéroglyphes et trésors légendaires servent de décor à ce spot diffusé au printemps 2003.",
+          "Édité par l'opérateur historique des jeux en France (souvent abrégé en ___), ce jeu porte le titre d'un souverain d'Égypte."
+        ],
+        answer: "Française des jeux (FDJ) — Pharaon",
+        funFact: "Les jeux de grattage thématiques comme Pharaon comptaient parmi les piliers des campagnes télévisées de la Française des jeux au début des années 2000.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2399074004/francaise-des-jeux-pharaon",
+        inaTitle: "Francaise des jeux : Pharaon"
+      },
+      {
+        id: 30,
+        brand: "Darty",
+        title: "Papys",
+        year: 2005,
+        category: "Services, Banques & Distribution",
+        slogan: "Le contrat de confiance",
+        teaser: "Quand une promesse historique de service après-vente mise sur l'humour et ses célèbres fourgonnettes…",
+        clues: [
+          "Une publicité pleine d'humour pour une grande enseigne française d'électroménager et de multimédia.",
+          "Dans ce spot de 2005 intitulé « Papys », l'enseigne mise sur la complicité et l'image de ses camionnettes jaunes et bleues.",
+          "Son engagement historique lancé en 1973 porte le nom de « Contrat de ___ »."
+        ],
+        answer: "Darty — Papys",
+        funFact: "Créé en 1973 autour du triptyque prix, choix et service, le Contrat de confiance est l'une des signatures commerciales les plus célèbres de la distribution française.",
+        inaUrl: "https://www.ina.fr/ina-eclaire-actu/publicite/pub2918895140/darty-papys",
+        inaTitle: "Darty : Papys"
+      }
+    ];
+
+    const CATEGORIES = [
+      "Toutes",
+      "Alimentation & Boissons",
+      "Télécoms, Internet & Médias",
+      "Automobile & Transports",
+      "Hygiène, Beauté & Mode",
+      "Services, Banques & Distribution"
+    ];
+
+    const state = {
+      activeCategory: "Toutes",
+      deck: QUIZZ_DATA.map(q => q.id),
+      currentIndex: 0,
+      view: "quiz", // "quiz" | "recap"
+      progress: {} // id -> { cluesOpen: [bool, bool, bool], revealed: bool, result: null | "correct" | "wrong", points: 0 }
+    };
+
+    function ensureProgress(id) {
+      if (!state.progress[id]) {
+        state.progress[id] = {
+          cluesOpen: [false, false, false],
+          revealed: false,
+          result: null,
+          points: 0
+        };
+      }
+      return state.progress[id];
+    }
+
+    function getItemById(id) {
+      return QUIZZ_DATA.find(q => q.id === id);
+    }
+
+    function calcPotentialPoints(prog) {
+      const used = prog.cluesOpen.filter(Boolean).length;
+      if (used <= 1) return 3;
+      if (used === 2) return 2;
+      return 1;
+    }
+
+    function computeTotals() {
+      let score = 0;
+      let found = 0;
+      let answered = 0;
+      for (const id of state.deck) {
+        const p = state.progress[id];
+        if (!p) continue;
+        if (p.result === "correct") {
+          score += p.points;
+          found++;
+          answered++;
+        } else if (p.result === "wrong") {
+          answered++;
+        }
+      }
+      return { score, found, answered, total: state.deck.length };
+    }
+
+    function renderCategories() {
+      const strip = document.getElementById("categoryStrip");
+      strip.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const count = cat === "Toutes"
+          ? QUIZZ_DATA.length
+          : QUIZZ_DATA.filter(q => q.category === cat).length;
+        const active = state.activeCategory === cat;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.className = [
+          "btn-press px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap",
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+            : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+        ].join(" ");
+        btn.textContent = `${cat} (${count})`;
+        btn.addEventListener("click", () => {
+          state.activeCategory = cat;
+          state.deck = (cat === "Toutes" ? QUIZZ_DATA : QUIZZ_DATA.filter(q => q.category === cat)).map(q => q.id);
+          state.currentIndex = 0;
+          state.view = "quiz";
+          render();
+        });
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderHeaderStats() {
+      const { score, found, answered, total } = computeTotals();
+      document.getElementById("scoreReadout").textContent = `${score} pt${score > 1 ? "s" : ""}`;
+      document.getElementById("foundReadout").textContent = `${found}/${total}`;
+      document.getElementById("recapCount").textContent = String(total);
+
+      const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      const wrap = document.getElementById("progressBarWrap");
+      wrap.setAttribute("aria-valuemax", String(total));
+      wrap.setAttribute("aria-valuenow", String(answered));
+    }
+
+    function renderQuestion() {
+      const id = state.deck[state.currentIndex];
+      const item = getItemById(id);
+      const prog = ensureProgress(id);
+      const total = state.deck.length;
+
+      document.getElementById("progressLabel").textContent = `Question ${state.currentIndex + 1} sur ${total}`;
+      const pot = calcPotentialPoints(prog);
+      const potEl = document.getElementById("pointsPotentialLabel");
+      if (prog.result === "correct") {
+        potEl.innerHTML = `Validée : <strong class="text-[var(--success)]">+${prog.points} pt${prog.points > 1 ? "s" : ""}</strong>`;
+      } else if (prog.result === "wrong") {
+        potEl.innerHTML = `Validée : <strong class="text-[var(--error)]">0 pt</strong>`;
+      } else {
+        potEl.innerHTML = `Enjeu actuel : <strong class="text-[var(--primary)]">+${pot} pt${pot > 1 ? "s" : ""}</strong>`;
+      }
+
+      document.getElementById("qNumberBadge").textContent = `#${state.currentIndex + 1}`;
+      document.getElementById("qCategoryBadge").textContent = item.category;
+      const yearBadge = document.getElementById("qYearBadge");
+      if (prog.revealed) {
+        yearBadge.textContent = String(item.year);
+        yearBadge.classList.remove("hidden");
+      } else {
+        yearBadge.classList.add("hidden");
+      }
+
+      const statusBadge = document.getElementById("qStatusBadge");
+      if (prog.result === "correct") {
+        statusBadge.textContent = `✓ Trouvé (+${prog.points} pt${prog.points > 1 ? "s" : ""})`;
+        statusBadge.className = "text-xs font-semibold text-[var(--success)]";
+      } else if (prog.result === "wrong") {
+        statusBadge.textContent = "✕ Pas trouvé";
+        statusBadge.className = "text-xs font-semibold text-[var(--error)]";
+      } else {
+        statusBadge.textContent = "";
+      }
+
+      // Phrase d'orientation / accroche avant les indices
+      const teaserEl = document.getElementById("qTeaser");
+      teaserEl.textContent = item.teaser || "";
+
+      // Rendu des 3 indices
+      const cluesContainer = document.getElementById("cluesContainer");
+      cluesContainer.innerHTML = "";
+      item.clues.forEach((clueText, idx) => {
+        const isOpen = prog.cluesOpen[idx];
+        const card = document.createElement("div");
+        card.className = [
+          "rounded-xl border transition-colors",
+          isOpen
+            ? "bg-[var(--background)] border-[var(--primary)]/50"
+            : "bg-[var(--background)] border-[var(--border)]"
+        ].join(" ");
+
+        if (isOpen) {
+          card.innerHTML = `
+            <div class="p-3.5 reveal-enter space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--primary)]">Indice ${idx + 1}/3</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${idx === 0 ? "Ambiance" : idx === 1 ? "Scène / Musique" : "Détail culte"}</span>
+              </div>
+              <p class="text-sm leading-relaxed text-[var(--foreground)]">${escapeHtml(clueText)}</p>
+            </div>
+          `;
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-press w-full px-4 py-3 flex items-center justify-between text-left cursor-pointer hover:bg-[var(--card)] rounded-xl";
+          btn.innerHTML = `
+            <span class="flex items-center gap-2.5 text-sm font-medium">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums">${idx + 1}</span>
+              <span>Révéler l'indice ${idx + 1} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${idx === 0 ? "ambiance" : idx === 1 ? "scène / musique" : "détail culte"})</span></span>
+            </span>
+            <span class="text-xs font-semibold text-[var(--primary)]">Afficher</span>
+          `;
+          btn.addEventListener("click", () => openClue(idx));
+          card.appendChild(btn);
+        }
+        cluesContainer.appendChild(card);
+      });
+
+      // Boutons d'action
+      const nextHintBtn = document.getElementById("nextHintBtn");
+      const allHintsOpen = prog.cluesOpen.every(Boolean);
+      nextHintBtn.disabled = allHintsOpen;
+      nextHintBtn.classList.toggle("hidden", allHintsOpen || prog.revealed);
+
+      const revealBtn = document.getElementById("revealBtn");
+      revealBtn.textContent = prog.revealed ? "Masquer la réponse" : "Révéler la réponse";
+
+      // Panneau réponse
+      const answerPanel = document.getElementById("answerPanel");
+      if (prog.revealed) {
+        answerPanel.classList.remove("hidden");
+        answerPanel.classList.add("reveal-enter");
+        document.getElementById("answerTitle").textContent = `${item.answer} (${item.year})`;
+        const sloganEl = document.getElementById("answerSlogan");
+        if (item.slogan) {
+          sloganEl.textContent = `« ${item.slogan} »`;
+          sloganEl.classList.remove("hidden");
+        } else {
+          sloganEl.classList.add("hidden");
+        }
+        document.getElementById("answerFunFact").textContent = item.funFact;
+        const inaLink = document.getElementById("inaLink");
+        inaLink.href = item.inaUrl;
+        document.getElementById("inaTitleMeta").textContent = `Archive : ${item.inaTitle}`;
+
+        // Etat visuel boutons auto-évaluation
+        const okBtn = document.getElementById("markCorrectBtn");
+        const koBtn = document.getElementById("markWrongBtn");
+        okBtn.className = [
+          "btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer",
+          prog.result === "correct"
+            ? "bg-[var(--success)] border-[var(--success)] text-white"
+            : "border-[var(--success)] text-[var(--success)] bg-[var(--background)] hover:bg-[var(--success)] hover:text-white"
+        ].join(" ");
+        koBtn.className = [
+          "btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer",
+          prog.result === "wrong"
+            ? "bg-[var(--error)] border-[var(--error)] text-white"
+            : "border-[var(--error)] text-[var(--error)] bg-[var(--background)] hover:bg-[var(--error)] hover:text-white"
+        ].join(" ");
+      } else {
+        answerPanel.classList.add("hidden");
+        answerPanel.classList.remove("reveal-enter");
+      }
+
+      // Navigation
+      document.getElementById("prevBtn").disabled = state.currentIndex === 0;
+      document.getElementById("nextBtn").disabled = state.currentIndex >= total - 1;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("questionGrid");
+      grid.innerHTML = "";
+      state.deck.forEach((id, idx) => {
+        const p = state.progress[id];
+        const isCurrent = idx === state.currentIndex;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = String(idx + 1);
+        btn.setAttribute("aria-label", `Aller à la question ${idx + 1}`);
+        btn.className = [
+          "btn-press h-8 rounded-lg text-xs font-semibold tabular-nums border cursor-pointer",
+          isCurrent
+            ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : p && p.result === "correct"
+              ? "border-[var(--success)]/50 bg-[var(--success)]/15 text-[var(--success)]"
+              : p && p.result === "wrong"
+                ? "border-[var(--error)]/50 bg-[var(--error)]/15 text-[var(--error)]"
+                : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]"
+        ].join(" ");
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          state.view = "quiz";
+          render();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderRecap() {
+      const { score, found, total } = computeTotals();
+      const maxPts = total * 3;
+      document.getElementById("recapSummary").textContent =
+        `Score : ${score}/${maxPts} pts · ${found}/${total} publicité${found > 1 ? "s" : ""} trouvée${found > 1 ? "s" : ""}`;
+
+      const list = document.getElementById("recapList");
+      list.innerHTML = "";
+      state.deck.forEach((id, idx) => {
+        const item = getItemById(id);
+        const p = state.progress[id];
+        const badge = p && p.result === "correct"
+          ? `<span class="text-xs font-semibold text-[var(--success)]">✓ +${p.points} pt${p.points > 1 ? "s" : ""}</span>`
+          : p && p.result === "wrong"
+            ? `<span class="text-xs font-semibold text-[var(--error)]">✕ Raté</span>`
+            : `<span class="text-xs text-[var(--muted-foreground)]">Non jouée</span>`;
+
+        const row = document.createElement("div");
+        row.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3";
+        row.innerHTML = `
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">#${idx + 1}</span>
+              <span class="font-semibold text-sm">${escapeHtml(item.answer)}</span>
+              <span class="text-xs text-[var(--muted-foreground)]">(${item.year})</span>
+              ${badge}
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(item.category)}${item.slogan ? ` · « ${escapeHtml(item.slogan)} »` : ""}</div>
+          </div>
+          <a href="${item.inaUrl}" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] shrink-0">
+            ▶ INA.fr ↗
+          </a>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function renderFinishBanner() {
+      const { score, found, answered, total } = computeTotals();
+      const banner = document.getElementById("finishBanner");
+      if (total > 0 && answered === total && state.view === "quiz") {
+        const maxPts = total * 3;
+        const ratio = found / total;
+        let msg = "Pas mal ! Quelques révisions devant les archives s'imposent.";
+        if (ratio >= 0.85) msg = "Légende absolue de la télé française !";
+        else if (ratio >= 0.6) msg = "Très beau score, la nostalgie des années 2000 tourne à plein régime !";
+        else if (ratio >= 0.4) msg = "Joli parcours ! Certains jingles restent gravés à vie.";
+        document.getElementById("finishTitle").textContent = `Quizz terminé : ${found}/${total} (${score}/${maxPts} pts)`;
+        document.getElementById("finishSubtitle").textContent = msg;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function render() {
+      renderCategories();
+      renderHeaderStats();
+
+      const quizView = document.getElementById("quizView");
+      const recapView = document.getElementById("recapView");
+      if (state.view === "recap") {
+        quizView.classList.add("hidden");
+        recapView.classList.remove("hidden");
+        renderRecap();
+      } else {
+        quizView.classList.remove("hidden");
+        recapView.classList.add("hidden");
+        renderQuestion();
+        renderGrid();
+      }
+      renderFinishBanner();
+    }
+
+    function openClue(idx) {
+      const id = state.deck[state.currentIndex];
+      const prog = ensureProgress(id);
+      if (!prog.cluesOpen[idx]) {
+        prog.cluesOpen[idx] = true;
+        render();
+      }
+    }
+
+    function openNextClue() {
+      const id = state.deck[state.currentIndex];
+      const prog = ensureProgress(id);
+      const nextIdx = prog.cluesOpen.findIndex(v => !v);
+      if (nextIdx !== -1) {
+        prog.cluesOpen[nextIdx] = true;
+        render();
+      }
+    }
+
+    function toggleReveal() {
+      const id = state.deck[state.currentIndex];
+      const prog = ensureProgress(id);
+      prog.revealed = !prog.revealed;
+      render();
+    }
+
+    function markResult(result) {
+      const id = state.deck[state.currentIndex];
+      const prog = ensureProgress(id);
+      prog.result = result;
+      prog.points = result === "correct" ? calcPotentialPoints(prog) : 0;
+      render();
+    }
+
+    function shuffleDeck() {
+      const arr = [...state.deck];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.deck = arr;
+      state.currentIndex = 0;
+      state.view = "quiz";
+      render();
+    }
+
+    function resetAll() {
+      state.progress = {};
+      state.currentIndex = 0;
+      state.view = "quiz";
+      render();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Écouteurs UI
+    document.getElementById("revealBtn").addEventListener("click", toggleReveal);
+    document.getElementById("nextHintBtn").addEventListener("click", openNextClue);
+    document.getElementById("markCorrectBtn").addEventListener("click", () => markResult("correct"));
+    document.getElementById("markWrongBtn").addEventListener("click", () => markResult("wrong"));
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (state.currentIndex > 0) { state.currentIndex--; render(); }
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (state.currentIndex < state.deck.length - 1) { state.currentIndex++; render(); }
+    });
+    document.getElementById("shuffleBtn").addEventListener("click", shuffleDeck);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+    document.getElementById("recapBtn").addEventListener("click", () => {
+      state.view = state.view === "recap" ? "quiz" : "recap";
+      render();
+    });
+    document.getElementById("backToQuizBtn").addEventListener("click", () => {
+      state.view = "quiz";
+      render();
+    });
+    document.getElementById("finishRecapBtn").addEventListener("click", () => {
+      state.view = "recap";
+      render();
+    });
+    document.getElementById("finishReplayBtn").addEventListener("click", () => {
+      state.progress = {};
+      shuffleDeck();
+    });
+
+    // Raccourcis clavier
+    document.addEventListener("keydown", (e) => {
+      if (state.view !== "quiz") return;
+      if (e.target && ["INPUT", "TEXTAREA", "SELECT", "A", "BUTTON"].includes(e.target.tagName)) return;
+      if (e.key === "1") openClue(0);
+      else if (e.key === "2") openClue(1);
+      else if (e.key === "3") openClue(2);
+      else if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        toggleReveal();
+      } else if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+        state.currentIndex--;
+        render();
+      } else if (e.key === "ArrowRight" && state.currentIndex < state.deck.length - 1) {
+        state.currentIndex++;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
