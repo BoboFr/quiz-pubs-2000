@@ -73,59 +73,150 @@
       flex: 0 0 auto;
       scroll-snap-align: start;
     }
+
+    /* Mode TV / Cast grand écran */
+    .app-shell {
+      transition: max-width 200ms ease-out;
+    }
+    body.tv-mode .app-shell {
+      max-width: 74rem;
+      padding-top: 1rem;
+      padding-bottom: 1.25rem;
+    }
+    body.tv-mode .tv-hide {
+      display: none !important;
+    }
+    body.tv-mode #questionCard {
+      padding: clamp(1.25rem, 2.5vw, 2.25rem);
+    }
+    body.tv-mode #qTitle {
+      font-size: clamp(1.25rem, 2.1vw, 1.9rem);
+    }
+    body.tv-mode #qTeaser {
+      font-size: clamp(1.125rem, 2.25vw, 1.75rem);
+      line-height: 1.4;
+      padding: 1rem 1.25rem;
+    }
+    body.tv-mode .clue-text {
+      font-size: clamp(1rem, 1.85vw, 1.45rem);
+      line-height: 1.45;
+    }
+    body.tv-mode .clue-trigger {
+      font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+      padding-top: 0.9rem;
+      padding-bottom: 0.9rem;
+    }
+    body.tv-mode #answerTitle {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+    }
+    body.tv-mode #answerSlogan {
+      font-size: clamp(1rem, 1.8vw, 1.35rem);
+    }
+    body.tv-mode #answerFunFact {
+      font-size: clamp(1rem, 1.6vw, 1.3rem);
+    }
+    body.tv-mode .action-btn {
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      padding: 0.75rem 1.25rem;
+    }
+
+    /* Téléphone en paysage (cast 16:9) : mise en page compacte en hauteur */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app-shell {
+        padding-top: 0.5rem;
+        padding-bottom: 0.75rem;
+      }
+      header {
+        padding-bottom: 0.5rem !important;
+      }
+      #questionCard {
+        padding: 0.9rem 1.1rem;
+      }
+      #qTitle {
+        font-size: 1.05rem;
+      }
+      #qTeaser {
+        padding: 0.6rem 0.9rem;
+        font-size: 0.98rem;
+      }
+      .clue-trigger {
+        padding-top: 0.55rem;
+        padding-bottom: 0.55rem;
+      }
+      #cluesContainer {
+        gap: 0.45rem;
+      }
+    }
+
+    /* Boutons confortables au doigt sur mobile */
+    .touch-target {
+      min-height: 44px;
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-5 min-w-0">
+  <div class="app-shell max-w-3xl mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-4 sm:space-y-5 min-w-0">
 
     <!-- En-tête -->
-    <header class="space-y-2 border-b border-[var(--border)] pb-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="space-y-1 min-w-0">
+    <header class="space-y-2 border-b border-[var(--border)] pb-3 sm:pb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <div class="space-y-0.5 min-w-0">
           <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
             <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]" aria-hidden="true"></span>
             Archives INA · 2000–2009
           </div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+          <h1 class="text-lg sm:text-2xl font-bold tracking-tight">
             Quizz des pubs françaises des années 2000
           </h1>
         </div>
 
-        <!-- Score -->
-        <div class="flex items-center gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2 shrink-0">
-          <div class="text-right">
-            <div class="text-xs text-[var(--muted-foreground)] leading-none">Score</div>
-            <div id="scoreReadout" class="text-lg font-bold tabular-nums leading-tight">0 pt</div>
-          </div>
-          <div class="w-px h-7 bg-[var(--border)]" aria-hidden="true"></div>
-          <div class="text-right">
-            <div class="text-xs text-[var(--muted-foreground)] leading-none">Trouvées</div>
-            <div id="foundReadout" class="text-lg font-bold tabular-nums leading-tight">0/30</div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <!-- Bouton Mode TV / Cast -->
+          <button id="tvModeBtn" type="button" aria-pressed="false" class="btn-press touch-target inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs sm:text-sm font-semibold cursor-pointer">
+            <span aria-hidden="true">📺</span>
+            <span id="tvModeLabel">Mode TV</span>
+          </button>
+          <button id="fullscreenBtn" type="button" class="btn-press touch-target inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs sm:text-sm font-medium cursor-pointer" title="Plein écran">
+            <span aria-hidden="true">⛶</span>
+            <span class="hidden sm:inline">Plein écran</span>
+          </button>
+
+          <!-- Score -->
+          <div class="flex items-center gap-2.5 sm:gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 sm:px-3.5 py-1.5 sm:py-2 shrink-0">
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)] leading-none">Score</div>
+              <div id="scoreReadout" class="text-base sm:text-lg font-bold tabular-nums leading-tight">0 pt</div>
+            </div>
+            <div class="w-px h-7 bg-[var(--border)]" aria-hidden="true"></div>
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)] leading-none">Trouvées</div>
+              <div id="foundReadout" class="text-base sm:text-lg font-bold tabular-nums leading-tight">0/30</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <p class="text-sm text-[var(--muted-foreground)]">
+      <p class="tv-hide text-sm text-[var(--muted-foreground)]">
         30 spots cultes à deviner. Débloque jusqu'à <strong>3 indices</strong>, révèle la réponse puis regarde la vidéo d'époque sur <strong>ina.fr</strong>.
       </p>
     </header>
 
     <!-- Barre de contrôle : filtres + actions -->
-    <section aria-label="Filtres et contrôles" class="space-y-3">
+    <section aria-label="Filtres et contrôles" class="tv-hide space-y-3">
       <div id="categoryStrip" class="chip-strip" role="tablist" aria-label="Filtrer par catégorie"></div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="shuffleBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
+          <button id="shuffleBtn" type="button" class="btn-press touch-target sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
             <span aria-hidden="true">⇄</span> Mélanger
           </button>
-          <button id="resetBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
+          <button id="resetBtn" type="button" class="btn-press touch-target sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
             <span aria-hidden="true">↺</span> Recommencer
           </button>
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="recapBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
+          <button id="recapBtn" type="button" class="btn-press touch-target sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] font-medium cursor-pointer">
             Liste complète (<span id="recapCount">30</span>)
           </button>
         </div>
@@ -134,7 +225,7 @@
 
     <!-- Barre de progression -->
     <div class="space-y-1.5">
-      <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+      <div class="flex items-center justify-between text-xs sm:text-sm text-[var(--muted-foreground)]">
         <span id="progressLabel" class="font-medium text-[var(--foreground)]">Question 1 sur 30</span>
         <span id="pointsPotentialLabel">Enjeu actuel : <strong class="text-[var(--primary)]">+3 pts</strong></span>
       </div>
@@ -144,32 +235,32 @@
     </div>
 
     <!-- Zone principale de question -->
-    <main id="quizView" class="space-y-4">
-      <article id="questionCard" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+    <main id="quizView" class="space-y-3 sm:space-y-4">
+      <article id="questionCard" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
         <!-- Meta de la question -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="qNumberBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">
+            <span id="qNumberBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">
               #1
             </span>
-            <span id="qCategoryBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            <span id="qCategoryBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
               Catégorie
             </span>
-            <span id="qYearBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums hidden">
+            <span id="qYearBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums hidden">
               2000
             </span>
           </div>
-          <span id="qStatusBadge" class="text-xs font-semibold"></span>
+          <span id="qStatusBadge" class="text-xs sm:text-sm font-semibold"></span>
         </div>
 
         <!-- Intitulé -->
-        <div class="space-y-3">
-          <h2 class="text-lg sm:text-xl font-bold leading-snug">
+        <div class="space-y-2.5 sm:space-y-3">
+          <h2 id="qTitle" class="text-lg sm:text-xl font-bold leading-snug">
             Quelle est cette publicité française des années 2000 ?
           </h2>
-          <blockquote id="qTeaser" class="bg-[var(--background)] border-l-4 border-[var(--primary)] rounded-r-xl px-4 py-3 text-sm sm:text-base font-medium leading-relaxed text-[var(--foreground)]">
+          <blockquote id="qTeaser" class="bg-[var(--background)] border-l-4 border-[var(--primary)] rounded-r-xl px-4 py-3 text-base sm:text-lg font-medium leading-relaxed text-[var(--foreground)]">
           </blockquote>
-          <p class="text-xs text-[var(--muted-foreground)]">
+          <p class="tv-hide text-xs text-[var(--muted-foreground)]">
             Réfléchis un instant… puis révèle jusqu'à 3 indices si tu as besoin d'aide.
           </p>
         </div>
@@ -178,11 +269,11 @@
         <div class="space-y-2.5" id="cluesContainer" aria-live="polite"></div>
 
         <!-- Bouton Révéler la réponse -->
-        <div class="pt-1 flex flex-wrap items-center gap-3">
-          <button id="revealBtn" type="button" class="btn-press flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm cursor-pointer hover:opacity-95">
+        <div class="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+          <button id="revealBtn" type="button" class="btn-press action-btn touch-target sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm sm:text-base cursor-pointer hover:opacity-95">
             <span>Révéler la réponse</span>
           </button>
-          <button id="nextHintBtn" type="button" class="btn-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-sm font-medium cursor-pointer">
+          <button id="nextHintBtn" type="button" class="btn-press action-btn touch-target inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-sm sm:text-base font-medium cursor-pointer">
             Indice suivant
           </button>
         </div>
@@ -190,31 +281,31 @@
         <!-- Panneau Réponse + Lien INA -->
         <div id="answerPanel" class="hidden pt-4 border-t border-[var(--border)] space-y-4" aria-live="polite">
           <div class="space-y-2">
-            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+            <div class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">
               Réponse
             </div>
             <div id="answerTitle" class="text-xl sm:text-2xl font-bold leading-tight"></div>
-            <div id="answerSlogan" class="hidden text-sm italic text-[var(--muted-foreground)]"></div>
-            <p id="answerFunFact" class="text-sm text-[var(--foreground)] leading-relaxed pt-1"></p>
+            <div id="answerSlogan" class="hidden text-sm sm:text-base italic text-[var(--muted-foreground)]"></div>
+            <p id="answerFunFact" class="text-sm sm:text-base text-[var(--foreground)] leading-relaxed pt-1"></p>
           </div>
 
           <!-- Lien vers la vidéo INA -->
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a id="inaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--background)] border-2 border-[var(--primary)] text-[var(--primary)] font-semibold text-sm hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)]">
+            <a id="inaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-press action-btn touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--background)] border-2 border-[var(--primary)] text-[var(--primary)] font-semibold text-sm sm:text-base hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)]">
               <span>▶ Voir la vidéo sur INA.fr</span>
               <span aria-hidden="true">↗</span>
             </a>
-            <span id="inaTitleMeta" class="text-xs text-[var(--muted-foreground)]"></span>
+            <span id="inaTitleMeta" class="tv-hide text-xs text-[var(--muted-foreground)]"></span>
           </div>
 
           <!-- Auto-évaluation -->
           <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
-            <span class="text-xs font-medium text-[var(--muted-foreground)]">Tu avais trouvé ?</span>
-            <div class="flex items-center gap-2">
-              <button id="markCorrectBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--success)] text-[var(--success)] bg-[var(--background)] hover:bg-[var(--success)] hover:text-white cursor-pointer">
+            <span class="text-xs sm:text-sm font-medium text-[var(--muted-foreground)]">Tu avais trouvé ?</span>
+            <div class="flex items-center gap-2 flex-1 sm:flex-none">
+              <button id="markCorrectBtn" type="button" class="btn-press action-btn touch-target flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--success)] text-[var(--success)] bg-[var(--background)] hover:bg-[var(--success)] hover:text-white cursor-pointer">
                 ✓ Oui, trouvé !
               </button>
-              <button id="markWrongBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--error)] text-[var(--error)] bg-[var(--background)] hover:bg-[var(--error)] hover:text-white cursor-pointer">
+              <button id="markWrongBtn" type="button" class="btn-press action-btn touch-target flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--error)] text-[var(--error)] bg-[var(--background)] hover:bg-[var(--error)] hover:text-white cursor-pointer">
                 ✕ Pas trouvé
               </button>
             </div>
@@ -224,21 +315,21 @@
 
       <!-- Navigation Précédent / Suivant -->
       <nav class="flex items-center justify-between gap-3" aria-label="Navigation entre les questions">
-        <button id="prevBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        <button id="prevBtn" type="button" class="btn-press action-btn touch-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm sm:text-base font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
           ← Précédente
         </button>
-        <div class="hidden sm:flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+        <div class="tv-hide hidden sm:flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
           <span><kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">1</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">2</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">3</kbd> indices</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Espace</kbd> réponse</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">→</kbd> nav</span>
         </div>
-        <button id="nextBtn" type="button" class="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        <button id="nextBtn" type="button" class="btn-press action-btn touch-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm sm:text-base font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
           Suivante →
         </button>
       </nav>
 
       <!-- Grille de navigation rapide -->
-      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5" aria-label="Accès rapide aux questions">
+      <section class="tv-hide bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5" aria-label="Accès rapide aux questions">
         <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
           <span class="font-medium text-[var(--foreground)]">Accès rapide</span>
           <div class="flex items-center gap-3">
@@ -258,7 +349,7 @@
           <h2 class="text-base font-bold">Récapitulatif des publicités</h2>
           <p id="recapSummary" class="text-xs text-[var(--muted-foreground)]">Score actuel : 0 pt</p>
         </div>
-        <button id="backToQuizBtn" type="button" class="btn-press px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+        <button id="backToQuizBtn" type="button" class="btn-press touch-target px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
           Retour au quizz
         </button>
       </div>
@@ -270,16 +361,16 @@
       <div class="text-2xl font-bold" id="finishTitle">Bravo ! Quizz terminé</div>
       <p class="text-sm text-[var(--muted-foreground)]" id="finishSubtitle"></p>
       <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-        <button id="finishRecapBtn" type="button" class="btn-press px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold cursor-pointer">
+        <button id="finishRecapBtn" type="button" class="btn-press touch-target px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold cursor-pointer">
           Voir tous les liens INA
         </button>
-        <button id="finishReplayBtn" type="button" class="btn-press px-4 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-semibold cursor-pointer">
+        <button id="finishReplayBtn" type="button" class="btn-press touch-target px-4 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-semibold cursor-pointer">
           Rejouer en aléatoire
         </button>
       </div>
     </section>
 
-    <footer class="text-center text-xs text-[var(--muted-foreground)] pt-2 pb-4">
+    <footer class="tv-hide text-center text-xs text-[var(--muted-foreground)] pt-2 pb-4">
       30 archives vidéo vérifiées sur <strong>ina.fr</strong> · Barème : 3 pts (0–1 indice), 2 pts (2 indices), 1 pt (3 indices).
     </footer>
   </div>
@@ -995,24 +1086,24 @@
 
         if (isOpen) {
           card.innerHTML = `
-            <div class="p-3.5 reveal-enter space-y-1">
+            <div class="p-3.5 sm:p-4 reveal-enter space-y-1">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[var(--primary)]">Indice ${idx + 1}/3</span>
-                <span class="text-xs text-[var(--muted-foreground)]">${idx === 0 ? "Ambiance" : idx === 1 ? "Scène / Musique" : "Détail culte"}</span>
+                <span class="text-xs sm:text-sm font-bold text-[var(--primary)]">Indice ${idx + 1}/3</span>
+                <span class="text-xs sm:text-sm text-[var(--muted-foreground)]">${idx === 0 ? "Ambiance" : idx === 1 ? "Scène / Musique" : "Détail culte"}</span>
               </div>
-              <p class="text-sm leading-relaxed text-[var(--foreground)]">${escapeHtml(clueText)}</p>
+              <p class="clue-text text-sm sm:text-base leading-relaxed text-[var(--foreground)]">${escapeHtml(clueText)}</p>
             </div>
           `;
         } else {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "btn-press w-full px-4 py-3 flex items-center justify-between text-left cursor-pointer hover:bg-[var(--card)] rounded-xl";
+          btn.className = "btn-press clue-trigger touch-target w-full px-4 py-3 flex items-center justify-between text-left cursor-pointer hover:bg-[var(--card)] rounded-xl";
           btn.innerHTML = `
-            <span class="flex items-center gap-2.5 text-sm font-medium">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums">${idx + 1}</span>
-              <span>Révéler l'indice ${idx + 1} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${idx === 0 ? "ambiance" : idx === 1 ? "scène / musique" : "détail culte"})</span></span>
+            <span class="flex items-center gap-2.5 text-sm sm:text-base font-medium">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--card)] border border-[var(--border)] text-xs sm:text-sm font-bold tabular-nums shrink-0">${idx + 1}</span>
+              <span>Révéler l'indice ${idx + 1} <span class="text-xs sm:text-sm font-normal text-[var(--muted-foreground)]">(${idx === 0 ? "ambiance" : idx === 1 ? "scène / musique" : "détail culte"})</span></span>
             </span>
-            <span class="text-xs font-semibold text-[var(--primary)]">Afficher</span>
+            <span class="text-xs sm:text-sm font-semibold text-[var(--primary)] shrink-0 ml-2">Afficher</span>
           `;
           btn.addEventListener("click", () => openClue(idx));
           card.appendChild(btn);
@@ -1284,6 +1375,44 @@
         render();
       }
     });
+
+    // Mode TV / Cast grand écran
+    const tvModeBtn = document.getElementById("tvModeBtn");
+    const tvModeLabel = document.getElementById("tvModeLabel");
+    function setTvMode(enabled) {
+      document.body.classList.toggle("tv-mode", enabled);
+      tvModeBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
+      tvModeLabel.textContent = enabled ? "Quitter TV" : "Mode TV";
+      tvModeBtn.classList.toggle("border-[var(--primary)]", enabled);
+      tvModeBtn.classList.toggle("text-[var(--primary)]", enabled);
+      if (enabled && state.view === "recap") {
+        state.view = "quiz";
+        render();
+      }
+      try { localStorage.setItem("quiz_pubs_tv_mode", enabled ? "1" : "0"); } catch {}
+    }
+    tvModeBtn.addEventListener("click", () => {
+      setTvMode(!document.body.classList.contains("tv-mode"));
+    });
+    try {
+      if (localStorage.getItem("quiz_pubs_tv_mode") === "1") setTvMode(true);
+    } catch {}
+
+    // Plein écran (si supporté par le navigateur mobile/TV)
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
+      fullscreenBtn.classList.add("hidden");
+    } else {
+      fullscreenBtn.addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch {}
+      });
+    }
 
     render();
   </script>
